@@ -1,0 +1,90 @@
+name: Ingestion
+
+on:
+  schedule:
+    - cron: "17 */6 * * *" # every 6 hours, off the top of the hour
+  workflow_dispatch:
+    inputs:
+      source:
+        description: Source to ingest
+        type: choice
+        default: github
+        options: [github, youtube, reddit, google_play, web, local]
+      limit:
+        description: Maximum records per source
+        type: string
+        default: "50"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ingestion
+  cancel-in-progress: false
+
+jobs:
+  ingest:
+    # Manual runs always work. Scheduled runs only happen after you opt in with the repository
+    # variable ENABLE_SCHEDULED_INGESTION=true, so a new fork never spends quota or touches
+    # a database by accident.
+    if: github.event_name == 'workflow_dispatch' || vars.ENABLE_SCHEDULED_INGESTION == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Cache embedding model
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: hf-all-MiniLM-L6-v2
+
+      - name: Install dependencies (CPU-only PyTorch keeps the download small)
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -r backend/requirements.txt
+
+      - name: Check required secret
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "::error::Add a repository secret named DATABASE_URL (Settings > Secrets and variables > Actions)."
+            exit 1
+          fi
+
+      - name: Run ingestion
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          REDDIT_CLIENT_ID: ${{ secrets.REDDIT_CLIENT_ID }}
+          REDDIT_CLIENT_SECRET: ${{ secrets.REDDIT_CLIENT_SECRET }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PULSE_GITHUB_REPO: ${{ vars.PULSE_GITHUB_REPO }}
+          INPUT_SOURCE: ${{ inputs.source }}
+          INPUT_LIMIT: ${{ inputs.limit }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          LIMIT="${INPUT_LIMIT:-50}"
+          case "$LIMIT" in ''|*[!0-9]*) LIMIT=50 ;; esac
+          if [ -n "$PULSE_GITHUB_REPO" ]; then export GITHUB_REPO="$PULSE_GITHUB_REPO"; fi
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            SOURCES="$INPUT_SOURCE"
+          else
+            SOURCES="github youtube reddit"
+          fi
+          for SOURCE in $SOURCES; do
+            echo "=== $SOURCE ==="
+            python scripts/ingest.py --source "$SOURCE" --limit "$LIMIT" \
+              || echo "::warning::Ingestion for $SOURCE reported a failure"
+          done
+          python scripts/analyze.py --max-llm 5 \
+            || echo "::warning::The analyze step reported a problem"

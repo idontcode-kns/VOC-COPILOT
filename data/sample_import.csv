@@ -1,0 +1,6 @@
+source_id,source,text,rating,published_at,is_demo
+sample-001,local_import,Copilot keeps crashing on my Android phone whenever I switch apps. Really frustrating.,1,2026-10-01T09:30:00+00:00,true
+sample-002,local_import,Love the new summarize feature in Outlook. It saves me a lot of time.,5,2026-10-03T14:10:00+00:00,true
+sample-003,local_import,Search results feel slow and generic. Not sure the web search is helping.,2,2026-10-05T08:45:00+00:00,true
+sample-004,local_import,Pricing is confusing. I was charged after my trial ended.,1,2026-10-08T17:20:00+00:00,true
+sample-005,local_import,Works fine for drafting emails. Nothing special.,3,2026-10-10T11:00:00+00:00,true

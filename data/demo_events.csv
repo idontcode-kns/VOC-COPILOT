@@ -1,0 +1,8 @@
+product,title,description,event_type,published_at,source_url,source_name,is_demo
+microsoft-copilot,Copilot 2026.3 released with context-retention improvements,Adds longer conversation memory and improved instruction-following.,feature_release,2026-09-13T09:59:58.547900+00:00,,Copilot Pulse demo dataset,true
+microsoft-copilot,Redesigned chat sidebar rolled out to all users,New navigation layout for switching between conversations.,ui_redesign,2026-06-20T09:59:58.547900+00:00,,Copilot Pulse demo dataset,true
+microsoft-copilot,Free tier daily usage limits reduced,Free tier daily message allowance lowered; unlimited remains on paid plans.,policy_change,2026-07-25T09:59:58.547900+00:00,,Copilot Pulse demo dataset,true
+microsoft-copilot,Copilot integrated into Outlook and Excel,Native add-ins for Outlook and Excel became generally available.,integration_release,2026-02-10T09:59:58.547900+00:00,,Copilot Pulse demo dataset,true
+microsoft-copilot,Underlying model updated to improve reasoning on code tasks,Backend model update targeting code generation and debugging accuracy.,model_update,2026-08-19T09:59:58.547900+00:00,,Copilot Pulse demo dataset,true
+microsoft-copilot,Brief service outage affecting chat responses,A approximately 90-minute partial outage affected chat responses in some regions.,outage,2026-10-08T09:59:58.547900+00:00,,Copilot Pulse demo dataset,true
+microsoft-copilot,New enterprise admin console launched,Centralized admin console for enterprise tenant management.,launch,2025-12-22T09:59:58.547900+00:00,,Copilot Pulse demo dataset,true

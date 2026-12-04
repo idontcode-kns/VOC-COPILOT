@@ -1,0 +1,14 @@
+# Dependencies the deployed API needs (Render). No PyTorch / sentence-transformers:
+# embeddings are created locally or in GitHub Actions, and semantic search is switched off
+# on small hosts with SEMANTIC_SEARCH_ENABLED=false.
+# Keep the pins below in sync with requirements.txt.
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+sqlalchemy==2.0.36
+psycopg[binary]==3.2.3
+pgvector==0.3.6
+pydantic>=2.10.3,<3
+pydantic-settings>=2.7.0,<3
+httpx==0.28.1
+numpy==2.2.1
+langgraph>=0.2.60,<2.0

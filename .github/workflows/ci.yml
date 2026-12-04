@@ -1,0 +1,79 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements-api.txt
+
+      # Same dependency set Render installs, plus test tools. No PyTorch needed:
+      # embedding tests that load the real model are marked slow and skipped here.
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-api.txt pytest==8.3.4 ruff==0.8.4
+
+      - name: App imports with API-only dependencies
+        run: python -c "import app.main"
+
+      - name: Lint (syntax errors and undefined names)
+        run: ruff check --config pyproject.toml . ../scripts
+
+      - name: Lint (advisory style report)
+        continue-on-error: true
+        run: ruff check --config pyproject.toml --select E,F,I,B,UP --exit-zero . ../scripts
+
+      # No DATABASE_URL here, so database-backed tests skip themselves.
+      - name: Tests
+        run: python -m pytest
+
+  frontend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Build
+        env:
+          NEXT_PUBLIC_API_URL: https://api.example.invalid
+        run: npm run build
