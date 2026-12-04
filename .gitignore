@@ -25,7 +25,7 @@ npm-debug.log*
 
 # Model / data caches
 .cache/
-models/
+/models/
 huggingface/
 
 # Logs and OS/editor files
@@ -36,3 +36,4 @@ Thumbs.db
 # Local Python virtual environments
 12/
 .vscode/
+python/
